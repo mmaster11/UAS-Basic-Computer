@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<title>UAS Basic Computer - Bagian A</title>
+<style>
+:root{--g:#1b7f3b;--gd:#115c29;--gl:#e6f4ea;--y:#f6c90e;--w:#fff;--k:#000}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--w);color:var(--k);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;
+-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,select{-webkit-user-select:text;user-select:text}
+.hidden{display:none!important}
+header{background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:4px solid var(--y);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0}
+header small{opacity:.9}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.timer{background:var(--y);color:var(--k);font-weight:700;padding:4px 12px;border-radius:20px;font-variant-numeric:tabular-nums}
+.prog{height:6px;background:#fff3;margin-top:8px;border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--y);width:0;transition:width .2s}
+main{padding:16px;max-width:640px;margin:0 auto;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.card{background:#fff;border:2px solid var(--gl);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px #0001}
+.note{background:var(--gl);border-left:5px solid var(--y);padding:10px 12px;border-radius:8px;font-size:14px;margin:12px 0}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:14px}
+input,select{width:100%;padding:12px;border:2px solid #9bc9a8;border-radius:10px;font-size:16px;background:#fff;color:var(--k)}
+input:focus,select:focus{outline:none;border-color:var(--g)}
+button{font:inherit;cursor:pointer}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:12px;background:var(--g);color:#fff;font-weight:700;margin-top:10px}
+.btn.alt{background:#fff;color:var(--k);border:2px solid var(--g)}
+.btn.warn{background:var(--y);color:var(--k)}
+.btn:disabled{opacity:.5}
+.q{font-size:17px;font-weight:600;margin:6px 0 14px}
+.opt{display:flex;gap:10px;width:100%;text-align:left;padding:12px;margin:8px 0;border:2px solid #9bc9a8;background:#fff;border-radius:12px;color:var(--k)}
+.opt b{flex:0 0 28px;height:28px;border-radius:50%;background:var(--gl);display:grid;place-items:center;font-size:14px}
+.opt.sel{background:var(--y);border-color:var(--gd)}
+.opt.sel b{background:var(--g);color:#fff}
+.nav{display:flex;gap:10px}.nav .btn{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+.grid button{padding:10px 0;border:2px solid #9bc9a8;background:#fff;border-radius:10px;font-weight:700;color:var(--k)}
+.grid .ans{background:var(--g);color:#fff;border-color:var(--g)}
+.grid .cur{outline:3px solid var(--y)}
+#ov{position:fixed;inset:0;background:#000b;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+#ov .box{background:#fff;border-top:8px solid var(--y);border-radius:16px;padding:20px;max-width:420px;width:100%}
+#ov h2{margin:0 0 8px;color:var(--gd)}
+.center{text-align:center}
+.big{font-size:56px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="login">
+  <header><h1>UAS Basic Computer</h1><small>Bagian A: Konsep dan Fitur Google Workspace</small></header>
+  <main>
+    <div class="card">
+      <div class="note">Ujian 20 soal pilihan ganda, <b id="durTxt">15</b> menit. Selama ujian, jangan keluar dari halaman ini atau membuka aplikasi lain. Setiap pelanggaran tercatat dan dosen dapat melihatnya.</div>
+      <div id="gsiWrap" class="hidden">
+        <div id="gsiBtn"></div>
+        <p style="font-size:13px;margin:6px 0 0">Email dari akun Google terisi otomatis setelah masuk.</p>
+      </div>
+      <label for="email">Email Google</label>
+      <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="nama@gmail.com">
+      <label for="nama">Nama lengkap</label>
+      <input id="nama" autocomplete="name" placeholder="Nama sesuai KRS">
+      <label for="nim">NIM</label>
+      <input id="nim" inputmode="numeric" placeholder="NIM">
+      <label for="prodi">Program studi</label>
+      <select id="prodi">
+        <option value="">Pilih prodi</option>
+        <option>Pendidikan Matematika</option><option>Pendidikan Bahasa Inggris</option>
+        <option>Pendidikan Fisika</option><option>Pendidikan Bahasa Indonesia</option><option>PGSD</option>
+      </select>
+      <div class="note">Sebelum mulai: aktifkan mode jangan ganggu, pastikan baterai dan koneksi cukup, lalu jangan menutup atau memuat ulang halaman.</div>
+      <button class="btn" id="startBtn">Mulai Ujian</button>
+      <p id="err" style="color:#b00020;font-weight:600;margin:8px 0 0"></p>
+    </div>
+  </main>
+</section>
+
+<!-- UJIAN -->
+<section id="exam" class="hidden">
+  <header>
+    <div class="bar"><div><h1>UAS Basic Computer</h1><small id="who"></small></div><div class="timer" id="timer">15:00</div></div>
+    <div class="prog"><i id="pbar"></i></div>
+  </header>
+  <main>
+    <div class="card">
+      <small id="qno" style="font-weight:700;color:var(--gd)"></small>
+      <div class="q" id="qtext"></div>
+      <div id="opts"></div>
+    </div>
+    <div class="nav">
+      <button class="btn alt" id="prev">Sebelumnya</button>
+      <button class="btn" id="next">Berikutnya</button>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <b>Daftar soal</b> <small id="cnt"></small>
+      <div class="grid" id="grid"></div>
+      <button class="btn warn" id="finish">Kumpulkan Jawaban</button>
+    </div>
+  </main>
+</section>
+
+<!-- SELESAI -->
+<section id="done" class="hidden">
+  <header><h1>UAS Basic Computer</h1></header>
+  <main><div class="card center">
+    <div class="big" id="doneIcon">✅</div>
+    <h2 id="doneTitle">Jawaban terkirim</h2>
+    <p id="doneMsg"></p>
+    <button class="btn" id="retry" class="hidden" style="display:none">Kirim Ulang</button>
+  </div></main>
+</section>
+
+<div id="ov" class="hidden"><div class="box"><h2 id="ovT"></h2><p id="ovM"></p><div id="ovB"></div></div></div>
+
+<script>
+/* ================= KONFIGURASI ================= */
+const CFG = {
+  ENDPOINT: "https://script.google.com/macros/s/AKfycbwADdW58-zqSxsCx5NejjuzOMv_4ZzcIvu2zrIM58Xmfy7WMufyfd6D6RNZ3uIVuIbr7w/exec", // URL /exec dari Apps Script
+  CLIENT_ID: "",          // opsional: Google OAuth Client ID agar email terverifikasi
+  EXAM_ID: "UAS-BC-2026-A",
+  DURATION_MIN: 15,
+  MAX_VIOLATIONS: 3       // pelanggaran ke-N: jawaban otomatis dikumpulkan
+};
+
+/* ================= BANK SOAL (kunci ada di server) ================= */
+const Q = [
+{q:"Bu Rina dan dua rekannya ingin menyusun modul ajar bersama dan mengedit dokumen yang sama pada saat yang sama dari HP masing-masing. Aplikasi yang paling tepat adalah ...",o:["Google Sheets","Google Docs","Google Calendar","Google Meet"]},
+{q:"Isi dokumen berubah dan Anda ingin melihat siapa yang mengedit serta mengembalikannya ke versi kemarin. Fitur yang digunakan adalah ...",o:["Riwayat versi","Hitung kata","Periksa ejaan","Mode cetak"]},
+{q:"Agar judul bab dikenali sebagai heading dan dapat dipakai untuk daftar isi otomatis, teks judul diberi ...",o:["huruf tebal dan garis bawah","ukuran huruf 24","gaya paragraf Judul 1","warna huruf biru"]},
+{q:"Sel pada kolom C baris ke-5 di Google Sheets beralamat ...",o:["5C","C-5","R5C","C5"]},
+{q:"Rumus untuk menjumlahkan nilai pada sel B2 sampai B11 adalah ...",o:["=SUM(B2:B11)","=TOTAL(B2-B11)","=ADD(B2:B11)","=PLUS(B2:B11)"]},
+{q:"Rata-rata nilai pada C2:C31 dihitung dengan ...",o:["=COUNT(C2:C31)","=AVERAGE(C2:C31)","=MAX(C2:C31)","=SUMIF(C2:C31)"]},
+{q:"Guru ingin kolom Keterangan otomatis berisi “Tuntas” atau “Remedial” sesuai nilai. Fungsi yang paling tepat adalah ...",o:["SUM","COUNT","IF","MAX"]},
+{q:"Penulisan $B$1 pada rumus berarti ...",o:["referensi relatif yang ikut bergeser saat rumus disalin","kolom B dikunci tetapi baris boleh bergeser","baris 1 dikunci tetapi kolom boleh bergeser","referensi absolut: kolom dan baris tidak berubah saat rumus disalin"]},
+{q:"Untuk menampilkan persentase siswa hadir, izin, sakit, dan alpa dari seluruh siswa, grafik yang paling tepat adalah ...",o:["diagram lingkaran","diagram garis","diagram sebar","histogram"]},
+{q:"Efek yang mengatur tampilan saat berpindah dari satu slide ke slide berikutnya di Google Slides disebut ...",o:["tema","transisi","tata letak","latar belakang"]},
+{q:"Prinsip desain slide yang baik adalah ...",o:["memuat seluruh materi dalam satu slide agar hemat slide","memakai banyak warna dan jenis huruf agar menarik","satu gagasan utama per slide dengan teks singkat dan gambar yang relevan","mengecilkan huruf agar semua teks muat"]},
+{q:"Google Forms diubah menjadi kuis dengan penilaian otomatis melalui ...",o:["penggantian tema formulir","pengaktifan tampilan gelap","penyisipan tabel","pengaturan “jadikan formulir ini kuis” dan pengisian kunci jawaban"]},
+{q:"Agar setiap peserta hanya dapat mengisi formulir satu kali, pengaturan yang digunakan adalah ...",o:["batasi ke 1 respons (wajib masuk dengan akun Google)","acak urutan pertanyaan","tampilkan bilah kemajuan","tampilkan tautan kirim respons lain"]},
+{q:"Anda ingin teman hanya dapat membaca berkas di Drive tanpa mengubahnya. Peran yang diberikan adalah ...",o:["Editor","Pelihat","Pemilik","Pengelola"]},
+{q:"Pengaturan akses “Siapa saja yang memiliki link” berarti ...",o:["hanya email yang diundang yang dapat membuka","hanya pemilik yang dapat membuka","siapa pun yang memegang tautan dapat membuka sesuai peran yang ditetapkan","berkas terhapus otomatis setelah dibuka"]},
+{q:"Agar dokumen tetap dapat dibuka di HP saat tanpa internet, Anda perlu ...",o:["mengganti akun Google","menghapus cache aplikasi","mencetak berkas","mengaktifkan “Tersedia offline” pada berkas itu sebelum koneksi terputus"]},
+{q:"Dosen meminta berkas tugas yang tampilannya tidak berubah di perangkat apa pun. Format yang paling tepat dikirim adalah ...",o:["PDF","TXT","CSV","HTML"]},
+{q:"Untuk menjadwalkan rapat daring dengan tautan Meet dan mengundang peserta, aplikasi yang paling tepat adalah ...",o:["Google Keep","Google Calendar","Google Sheets","Google Maps"]},
+{q:"Sebelum membagikan folder berisi daftar nilai siswa, langkah yang paling tepat adalah ...",o:["membagikannya sebagai publik agar mudah diakses","mengirim tautannya ke grup WhatsApp kelas","membagikannya hanya ke email pihak yang berwenang dengan peran Pelihat","memberi peran Editor kepada semua pemegang tautan"]},
+{q:"Anda ingin mengirim berkas besar lewat Gmail dari HP tanpa mengunggah ulang. Cara yang tepat adalah ...",o:["memotret layar berkas","menyalin isi berkas ke badan email","mengirim email tanpa subjek","melampirkan berkas langsung dari Drive atau menyisipkan tautan Drive"]}
+];
+const L = ["A","B","C","D"];
+
+/* ================= UTIL & STATE ================= */
+const $ = s => document.querySelector(s);
+const LS = "uas_" + CFG.EXAM_ID;
+let S = null, active = false, away = null, fsOn = false, tick = null, wake = null, busy = false;
+const save = () => localStorage.setItem(LS, JSON.stringify(S));
+const show = id => ["login","exam","done"].forEach(x => $("#"+x).classList.toggle("hidden", x!==id));
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+$("#durTxt").textContent = CFG.DURATION_MIN;
+
+function modal(title, msg, buttons){
+  $("#ovT").textContent = title; $("#ovM").textContent = msg;
+  const b = $("#ovB"); b.innerHTML = "";
+  buttons.forEach(x => { const e = document.createElement("button"); e.className = "btn " + (x.cls||""); e.textContent = x.t;
+    e.onclick = () => { $("#ov").classList.add("hidden"); x.f && x.f(); }; b.appendChild(e); });
+  $("#ov").classList.remove("hidden");
+}
+
+/* ================= LOGIN ================= */
+function b64json(t){ const p=t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"); return JSON.parse(decodeURIComponent(escape(atob(p)))); }
+let idToken = "";
+if (CFG.CLIENT_ID) {
+  const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+  s.onload = () => { google.accounts.id.initialize({client_id: CFG.CLIENT_ID, callback: r => {
+      idToken = r.credential; const p = b64json(idToken);
+      $("#email").value = p.email; $("#email").readOnly = true; if (!$("#nama").value) $("#nama").value = p.name || "";
+    }});
+    $("#gsiWrap").classList.remove("hidden");
+    google.accounts.id.renderButton($("#gsiBtn"), {theme:"outline", size:"large", text:"signin_with", width:280}); };
+  document.head.appendChild(s);
+}
+
+$("#startBtn").onclick = () => {
+  const p = {email:$("#email").value.trim().toLowerCase(), nama:$("#nama").value.trim(), nim:$("#nim").value.trim(), prodi:$("#prodi").value};
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) return $("#err").textContent = "Masukkan email Google yang valid.";
+  if (!p.nama || !p.nim || !p.prodi) return $("#err").textContent = "Lengkapi nama, NIM, dan prodi.";
+  if (CFG.CLIENT_ID && !idToken) return $("#err").textContent = "Masuk dulu dengan tombol Google.";
+  if (CFG.ENDPOINT.startsWith("PASTE")) return $("#err").textContent = "ENDPOINT belum diisi oleh dosen.";
+  p.idToken = idToken;
+  S = {p, order: shuffle(Q.map((_,i)=>i)), a:{}, t0:Date.now(), v:[], i:0, done:false};
+  save(); enter(true);
+};
+
+/* ================= UJIAN ================= */
+async function enter(gesture){
+  show("exam"); active = true;
+  $("#who").textContent = S.p.nama + " · " + S.p.nim;
+  history.pushState({x:1}, "", location.href);
+  if (gesture) goFull();
+  try { wake = await navigator.wakeLock?.request("screen"); } catch(e){}
+  render(); clearInterval(tick); tick = setInterval(clock, 1000); clock();
+}
+function goFull(){ const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen || (()=>Promise.resolve())).call(d).catch(()=>{}); }
+function clock(){
+  const left = Math.max(0, S.t0 + CFG.DURATION_MIN*60000 - Date.now());
+  const m = Math.floor(left/60000), s = Math.floor(left%60000/1000);
+  $("#timer").textContent = String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  $("#timer").style.background = left < 120000 ? "#ff6b6b" : "";
+  if (left <= 0) submit("Waktu habis");
+}
+function render(){
+  const qi = S.order[S.i], q = Q[qi];
+  $("#qno").textContent = "Soal " + (S.i+1) + " dari " + Q.length;
+  $("#qtext").textContent = q.q;
+  const o = $("#opts"); o.innerHTML = "";
+  q.o.forEach((t, k) => { const b = document.createElement("button"); b.className = "opt" + (S.a[qi+1]===L[k] ? " sel":"");
+    const l = document.createElement("b"); l.textContent = L[k]; const sp = document.createElement("span"); sp.textContent = t;
+    b.append(l, sp); b.onclick = () => { S.a[qi+1] = L[k]; save(); render(); }; o.appendChild(b); });
+  $("#prev").disabled = S.i === 0; $("#next").disabled = S.i === Q.length-1;
+  const g = $("#grid"); g.innerHTML = "";
+  S.order.forEach((id, n) => { const b = document.createElement("button"); b.textContent = n+1;
+    b.className = (S.a[id+1] ? "ans ":"") + (n===S.i ? "cur":""); b.onclick = () => { S.i = n; save(); render(); scrollTo(0,0); }; g.appendChild(b); });
+  const c = Object.keys(S.a).length; $("#cnt").textContent = "(" + c + "/" + Q.length + " terjawab)";
+  $("#pbar").style.width = (c/Q.length*100) + "%";
+}
+$("#prev").onclick = () => { S.i--; save(); render(); scrollTo(0,0); };
+$("#next").onclick = () => { S.i++; save(); render(); scrollTo(0,0); };
+$("#finish").onclick = () => {
+  const k = Q.length - Object.keys(S.a).length; busy = true;
+  modal("Kumpulkan jawaban?", k ? k + " soal belum dijawab. Jawaban tidak dapat diubah setelah dikumpulkan." : "Semua soal terjawab. Jawaban tidak dapat diubah setelah dikumpulkan.",
+    [{t:"Ya, kumpulkan", f:()=>{busy=false;submit("Selesai");}}, {t:"Kembali", cls:"alt", f:()=>busy=false}]);
+};
+
+/* ================= DETEKSI PELANGGARAN ================= */
+function leave(reason){
+  if (!active || S.done || away || busy) return;
+  away = {t: Date.now(), reason};
+  S.v.push({t:new Date().toISOString(), r:reason}); save();
+}
+function returned(){
+  if (!away || !active || S.done) return;
+  if (!$("#ov").classList.contains("hidden")) return;
+  const sec = Math.round((Date.now()-away.t)/1000), n = S.v.length, r = away.reason;
+  S.v[n-1].s = sec; save();
+  if (n >= CFG.MAX_VIOLATIONS) {
+    modal("Ujian dihentikan", "Pelanggaran ke-" + n + " (" + r + "). Jawaban Anda dikumpulkan otomatis.", [{t:"OK", f:()=>submit("Dihentikan: pelanggaran")}]);
+  } else {
+    modal("⚠ PERINGATAN", "Anda terdeteksi meninggalkan halaman ujian (" + r + ", " + sec + " detik). Pelanggaran ke-" + n + " dari " + CFG.MAX_VIOLATIONS + ". Pada pelanggaran ke-" + CFG.MAX_VIOLATIONS + " jawaban dikumpulkan otomatis.",
+      [{t:"Saya mengerti, kembali ke ujian", cls:"warn", f:()=>{away=null; goFull();}}]);
+  }
+}
+document.addEventListener("visibilitychange", () => document.hidden ? leave("membuka aplikasi/tab lain") : returned());
+addEventListener("pagehide", () => leave("menutup/meninggalkan halaman"));
+addEventListener("blur", () => leave("jendela kehilangan fokus"));
+addEventListener("focus", returned);
+addEventListener("pageshow", returned);
+["fullscreenchange","webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => {
+  const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  if (fsOn && !on) { leave("keluar dari layar penuh"); returned(); }
+  fsOn = on;
+}));
+addEventListener("popstate", () => { if (active && !S.done) history.pushState({x:1}, "", location.href); });
+addEventListener("beforeunload", e => { if (active && !S.done) { e.preventDefault(); e.returnValue = ""; } });
+["contextmenu","copy","cut","paste","dragstart"].forEach(ev => document.addEventListener(ev, e => { if (!/INPUT|SELECT/.test(e.target.tagName)) e.preventDefault(); }));
+
+/* ================= KIRIM HASIL ================= */
+async function submit(status){
+  if (S.done) return; active = false; S.done = true; clearInterval(tick);
+  try { wake?.release(); } catch(e){}
+  try { (document.exitFullscreen || document.webkitExitFullscreen || (()=>{})).call(document); } catch(e){}
+  S.payload = {examId:CFG.EXAM_ID, ...S.p, answers:S.a, order:S.order.map(i=>i+1), violations:S.v, status,
+    startedAt:new Date(S.t0).toISOString(), submittedAt:new Date().toISOString(), ua:navigator.userAgent};
+  S.sent = false; save(); send();
+}
+async function send(){
+  show("done"); $("#retry").style.display = "none";
+  $("#doneIcon").textContent = "⏳"; $("#doneTitle").textContent = "Mengirim jawaban..."; $("#doneMsg").textContent = "Jangan tutup halaman ini.";
+  try {
+    const r = await fetch(CFG.ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(S.payload)});
+    const j = await r.json();
+    if (!j.ok && j.error !== "duplicate") throw new Error(j.error || "gagal");
+    S.sent = true; save();
+    $("#doneIcon").textContent = "✅"; $("#doneTitle").textContent = "Jawaban terkirim";
+    $("#doneMsg").textContent = j.error === "duplicate" ? "Email ini sudah tercatat mengumpulkan sebelumnya." : "Terima kasih. Jawaban Anda sudah tercatat. Anda boleh menutup halaman ini.";
+  } catch(e){
+    $("#doneIcon").textContent = "⚠️"; $("#doneTitle").textContent = "Pengiriman gagal";
+    $("#doneMsg").textContent = "Periksa koneksi internet, lalu tekan Kirim Ulang. Jawaban Anda aman tersimpan di perangkat ini.";
+    $("#retry").style.display = "block";
+  }
+}
+$("#retry").onclick = send;
+
+/* ================= PEMULIHAN SESI ================= */
+try { S = JSON.parse(localStorage.getItem(LS) || "null"); } catch(e){ S = null; }
+if (S) {
+  if (S.done) { if (S.sent) { show("done"); $("#doneTitle").textContent = "Jawaban sudah terkirim"; $("#doneMsg").textContent = "Anda sudah menyelesaikan ujian ini."; } else send(); }
+  else {
+    if (Date.now() > S.t0 + CFG.DURATION_MIN*60000) { active = true; submit("Waktu habis"); }
+    else { active = true; show("exam"); render(); $("#who").textContent = S.p.nama + " · " + S.p.nim;
+      S.v.push({t:new Date().toISOString(), r:"halaman dimuat ulang/dibuka kembali", s:0}); save();
+      away = {t:Date.now(), reason:"halaman dimuat ulang/dibuka kembali"};
+      modal("Lanjutkan ujian", "Halaman sempat dimuat ulang atau ditutup. Ini dicatat sebagai pelanggaran ke-" + S.v.length + ". Waktu ujian tetap berjalan.",
+        [{t:"Lanjutkan", cls:"warn", f:()=>{ if (S.v.length >= CFG.MAX_VIOLATIONS) submit("Dihentikan: pelanggaran"); else { away=null; enter(true); } }}]); }
+  }
+}
+</script>
+</body>
+</html>
